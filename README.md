@@ -1,5 +1,7 @@
 # TestLab Submission (Moodle Assignment Submission Plugin)
 
+**Website:** [TestLab on CodeLab Edu](https://codelabedu.com/software-testing-lab-moodle) · [playground](https://codelabedu.com/play-testlab) · [free question packs](https://codelabedu.com/packs)
+
 **TestLab** (`assignsubmission_testlab`) lets students write unit/API/web/load tests, design test cases or complete QA documents directly inside a Moodle **Assignment**, and lets teachers run and review submissions in the Moodle Grader interface.
 
 ## Requirements
