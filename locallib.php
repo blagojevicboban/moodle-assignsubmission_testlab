@@ -230,14 +230,16 @@ class assign_submission_testlab extends assign_submission_plugin {
             'static',
             'assignsubmission_testlab_host',
             get_string('submissionlabel', 'assignsubmission_testlab'),
-            html_writer::div('', 'assignsubmission_testlab_container', ['id' => $hostid])
+            html_writer::div('', 'assignsubmission_testlab_container', [
+                'id' => $hostid,
+                'data-scenario' => (string) $this->get_config('scenario'),
+            ])
         );
         $can = $this->get_config('cancheck');
         $args = [
             $hostid,
             self::FIELD,
             (string) ($this->get_config('preset') ?: 'design-discount'),
-            (string) $this->get_config('scenario'),
             $can === false ? true : !empty($can),
         ];
         $PAGE->requires->js_call_amd('assignsubmission_testlab/editor', 'initEditor', $args);
@@ -301,12 +303,14 @@ class assign_submission_testlab extends assign_submission_plugin {
         $hostid = 'assignsubmission_testlab_view_' . (int) $submission->id;
         $args = [
             $hostid,
-            (string) $rec->payload,
             (string) ($this->get_config('preset') ?: 'design-discount'),
-            (string) $this->get_config('scenario'),
         ];
         $PAGE->requires->js_call_amd('assignsubmission_testlab/editor', 'initViewer', $args);
-        return html_writer::div('', 'assignsubmission_testlab_container', ['id' => $hostid]);
+        return html_writer::div('', 'assignsubmission_testlab_container', [
+            'id' => $hostid,
+            'data-payload' => (string) $rec->payload,
+            'data-scenario' => (string) $this->get_config('scenario'),
+        ]);
     }
 
     /**

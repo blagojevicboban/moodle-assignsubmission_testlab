@@ -24,7 +24,8 @@ import {mount as mountJest} from 'filter_testlab/jest/widget';
 import {mount as mountDesign} from 'filter_testlab/design/widget';
 import {mount as mountDocument} from 'filter_testlab/doc/widget';
 import {parseConfig} from 'filter_testlab/schema';
-import {presetById} from 'filter_testlab/presets';
+import {presetById, presetStringKey} from 'filter_testlab/presets';
+import {getString} from 'core/str';
 
 /**
  * Resolve TestLab configuration from custom JSON or preset id.
@@ -62,6 +63,22 @@ const parseSaved = (raw) => {
 };
 
 /**
+ * The title and the text of the task. The text of a ready exercise is a string of the filter, not a part of the scenario.
+ *
+ * @param {Object} cfg
+ * @returns {Promise<{title: string, spec: string}>}
+ */
+const taskTexts = async(cfg) => {
+    const key = cfg.preset && presetById(cfg.preset) ? presetStringKey(cfg.preset) : null;
+    const own = (cfg.task || {}).spec || '';
+    const hasSpec = ['design', 'coverage', 'document'].includes(cfg.module);
+    return {
+        title: (cfg.meta && cfg.meta.title) || (key ? await getString(key, 'filter_testlab') : ''),
+        spec: own || (key && hasSpec ? await getString(`${key}_spec`, 'filter_testlab') : ''),
+    };
+};
+
+/**
  * Mount the matching TestLab widget for a given config.
  *
  * @param {HTMLElement} host
@@ -72,9 +89,11 @@ const parseSaved = (raw) => {
  * @param {Function|null} onChange
  */
 const mountWidget = async(host, cfg, saved, readOnly, canCheck, onChange) => {
+    const {title, spec} = await taskTexts(cfg);
     if (cfg.module === 'document') {
         await mountDocument(host, cfg, {
-            spec: (cfg.task || {}).spec,
+            title,
+            spec,
             answer: saved,
             readOnly,
             canCheck,
@@ -82,7 +101,8 @@ const mountWidget = async(host, cfg, saved, readOnly, canCheck, onChange) => {
         });
     } else if (cfg.module === 'design' || cfg.module === 'coverage') {
         await mountDesign(host, cfg, {
-            spec: (cfg.task || {}).spec,
+            title,
+            spec,
             answer: saved,
             readOnly,
             canCheck,
@@ -90,8 +110,10 @@ const mountWidget = async(host, cfg, saved, readOnly, canCheck, onChange) => {
         });
     } else {
         await mountJest(host, cfg, {
+            title,
             files: saved,
             readOnly,
+            canCheck,
             onChange,
         });
     }
@@ -103,16 +125,15 @@ const mountWidget = async(host, cfg, saved, readOnly, canCheck, onChange) => {
  * @param {string} hostId
  * @param {string} fieldName
  * @param {string} presetId
- * @param {string} scenarioJson
  * @param {boolean} canCheck
  */
-export const initEditor = async(hostId, fieldName, presetId = 'design-discount', scenarioJson = '', canCheck = true) => {
+export const initEditor = async(hostId, fieldName, presetId = 'design-discount', canCheck = true) => {
     const host = document.getElementById(hostId);
     const input = document.querySelector(`input[name="${fieldName}"]`);
     if (!host || !input) {
         return;
     }
-    const cfg = resolveConfig(presetId, scenarioJson);
+    const cfg = resolveConfig(presetId, host.dataset.scenario);
     if (!cfg) {
         return;
     }
@@ -126,18 +147,16 @@ export const initEditor = async(hostId, fieldName, presetId = 'design-discount',
  * Mount the read-only TestLab viewer for grading and review.
  *
  * @param {string} hostId
- * @param {string} payload
  * @param {string} presetId
- * @param {string} scenarioJson
  */
-export const initViewer = async(hostId, payload, presetId = 'design-discount', scenarioJson = '') => {
+export const initViewer = async(hostId, presetId = 'design-discount') => {
     const host = document.getElementById(hostId);
-    if (!host || !payload) {
+    if (!host || !host.dataset.payload) {
         return;
     }
-    const cfg = resolveConfig(presetId, scenarioJson);
+    const cfg = resolveConfig(presetId, host.dataset.scenario);
     if (!cfg) {
         return;
     }
-    await mountWidget(host, cfg, parseSaved(payload), true, false, null);
+    await mountWidget(host, cfg, parseSaved(host.dataset.payload), true, false, null);
 };

@@ -4,8 +4,10 @@
 
 - Stable release (MATURITY_STABLE).
 - Preset selector in assignment settings: pick any of the 39 built-in TestLab exercises from a localized dropdown instead of typing the preset ID.
+- The student and the grader now see the title and the task of a ready exercise.
+- The setting that forbids the Check button also works for unit, API, web and load test exercises.
 - Added PHPUnit tests for submission saving, summary counting, copying, removal, instance deletion and preset options.
-- Requires `filter_testlab` 1.1.0 (`2026123000`).
+- Requires `filter_testlab` 1.1.0 (`2026123001`).
 
 ## 0.1.0 (2026-12-15)
 
