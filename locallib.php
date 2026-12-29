@@ -37,6 +37,67 @@ class assign_submission_testlab extends assign_submission_plugin {
     /** @var int Maximum serialized submission size in bytes. */
     const MAX_BYTES = 262144;
 
+    /** @var string[] Built-in preset identifiers provided by filter_testlab. */
+    const PRESETS = [
+        'design-discount',
+        'design-bva',
+        'design-find',
+        'design-table',
+        'design-graph',
+        'design-pairwise',
+        'coverage-branches',
+        'coverage-conditions',
+        'coverage-paths',
+        'coverage-defuse',
+        'coverage-mcdc',
+        'jest-cart',
+        'jest-mock',
+        'jest-spy',
+        'jest-flawed',
+        'jest-goal',
+        'jest-tdd',
+        'jest-param',
+        'jest-doubles',
+        'api-books',
+        'api-auth',
+        'api-contract',
+        'api-openapi',
+        'api-workflow',
+        'api-mock',
+        'web-login',
+        'web-todo',
+        'web-wait',
+        'web-auth',
+        'web-nav',
+        'load-shop',
+        'load-db',
+        'load-lock',
+        'load-db-bench',
+        'doc-testcase',
+        'doc-bugreport',
+        'doc-pyramid',
+        'doc-terms',
+        'doc-strategy',
+    ];
+
+    /**
+     * Localized select options for built-in TestLab presets.
+     *
+     * @return array<string, string>
+     */
+    public static function preset_options(): array {
+        $sm = get_string_manager();
+        $options = [];
+        foreach (self::PRESETS as $id) {
+            $key = 'preset_' . str_replace('-', '_', $id);
+            $label = $sm->string_exists($key, 'filter_testlab')
+                ? get_string($key, 'filter_testlab') . ' (' . $id . ')'
+                : $id;
+            $options[$id] = $label;
+        }
+        return $options;
+    }
+
     /**
      * Get the name of the submission plugin.
      *
@@ -95,15 +156,19 @@ class assign_submission_testlab extends assign_submission_plugin {
      * @return void
      */
     public function get_settings(MoodleQuickForm $mform) {
+        $options = self::preset_options();
+        $current = (string) ($this->get_config('preset') ?: 'design-discount');
+        if ($current !== '' && !isset($options[$current])) {
+            $options[$current] = $current;
+        }
         $mform->addElement(
-            'text',
+            'select',
             'assignsubmission_testlab_preset',
             get_string('preset', 'assignsubmission_testlab'),
-            ['size' => 30]
+            $options
         );
-        $mform->setType('assignsubmission_testlab_preset', PARAM_ALPHANUMEXT);
         $mform->addHelpButton('assignsubmission_testlab_preset', 'preset', 'assignsubmission_testlab');
-        $mform->setDefault('assignsubmission_testlab_preset', (string) ($this->get_config('preset') ?: 'design-discount'));
+        $mform->setDefault('assignsubmission_testlab_preset', $current);
         $mform->hideIf('assignsubmission_testlab_preset', 'assignsubmission_testlab_enabled', 'notchecked');
 
         $mform->addElement(
